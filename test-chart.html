@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker - Chart Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .chart-test {
+            height: 400px;
+            margin: 20px 0;
+            border: 2px dashed #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Chart.js Test Page</h1>
+        <p>This page will help diagnose if Chart.js is loading properly.</p>
+        
+        <div id="status" class="status info">
+            Testing Chart.js availability...
+        </div>
+        
+        <button onclick="testChart()">Create Test Chart</button>
+        <button onclick="openMainApp()">Open Main App</button>
+        
+        <div class="chart-test">
+            <canvas id="testChart" width="400" height="400"></canvas>
+        </div>
+        
+        <h3>Chart.js Status:</h3>
+        <div id="chartStatus">Checking...</div>
+        
+        <h3>Instructions:</h3>
+        <ol>
+            <li>If you see a test chart above, Chart.js is working correctly</li>
+            <li>If you see an error, check your internet connection</li>
+            <li>The main app should now work properly with the chart</li>
+        </ol>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script>
+        let testChartInstance = null;
+
+        function checkChartJS() {
+            const statusDiv = document.getElementById('chartStatus');
+            const mainStatus = document.getElementById('status');
+            
+            if (typeof Chart !== 'undefined') {
+                statusDiv.innerHTML = '✅ Chart.js is loaded and available';
+                mainStatus.className = 'status success';
+                mainStatus.textContent = 'Chart.js loaded successfully!';
+                return true;
+            } else {
+                statusDiv.innerHTML = '❌ Chart.js is not loaded';
+                mainStatus.className = 'status error';
+                mainStatus.textContent = 'Chart.js failed to load. Please check your internet connection.';
+                return false;
+            }
+        }
+
+        function testChart() {
+            if (!checkChartJS()) {
+                alert('Chart.js is not available. Please check your internet connection and refresh the page.');
+                return;
+            }
+
+            const ctx = document.getElementById('testChart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (testChartInstance) {
+                testChartInstance.destroy();
+            }
+
+            try {
+                testChartInstance = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Food & Dining', 'Transportation', 'Entertainment', 'Utilities'],
+                        datasets: [{
+                            data: [300, 150, 200, 100],
+                            backgroundColor: [
+                                '#ef4444',
+                                '#f59e0b',
+                                '#10b981',
+                                '#3b82f6'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        const label = context.label;
+                                        const value = '$' + context.raw.toFixed(2);
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = ((context.raw / total) * 100).toFixed(1);
+                                        return `${label}: ${value} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                document.getElementById('status').className = 'status success';
+                document.getElementById('status').textContent = 'Test chart created successfully! The main app should work now.';
+                
+            } catch (error) {
+                console.error('Error creating test chart:', error);
+                document.getElementById('status').className = 'status error';
+                document.getElementById('status').textContent = 'Error creating chart: ' + error.message;
+            }
+        }
+
+        function openMainApp() {
+            window.open('index.html', '_blank');
+        }
+
+        // Auto-check on page load
+        setTimeout(() => {
+            checkChartJS();
+            // Auto-create test chart if Chart.js is available
+            if (typeof Chart !== 'undefined') {
+                testChart();
+            }
+        }, 500);
+    </script>
+</body>
+</html>
